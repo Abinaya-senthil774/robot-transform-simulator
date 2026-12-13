@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Robot Coordinate Transformation Simulator</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Pyodide = Python (numpy + matplotlib) running inside your browser -->
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Robot Coordinate Transformation Simulator</h1>
+    <p>2D homogeneous transforms, frame chains and planar-arm kinematics. Convention:
+       <code>p_A = T_AB @ p_B</code> (column vectors). Change any number and the plot updates.</p>
+  </header>
+
+  <div id="status" class="status">Starting…</div>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="frames">1 · Frames &amp; composition</button>
+    <button class="tab-btn" data-tab="mobile">2 · Mobile robot + sensor</button>
+    <button class="tab-btn" data-tab="arm">3 · Robot arm</button>
+    <button class="tab-btn" data-tab="tests">4 · Validation</button>
+  </nav>
+
+  <main>
+    <!-- ============ TAB 1: FRAMES ============ -->
+    <section id="tab-frames" class="tab active" data-sim="frames">
+      <div class="layout">
+        <form class="controls" onsubmit="return false">
+          <p class="hint">Three frames: A (world) ← B ← C. <b>T_AB</b> is the pose of B in A,
+             <b>T_BC</b> the pose of C in B. A point is measured in C; find it in B and A.</p>
+          <fieldset><legend>T_AB (B in A)</legend>
+            <label>rotation θ (°) <input type="number" step="any" name="theta1" value="30"></label>
+            <label>x <input type="number" step="any" name="x1" value="2"></label>
+            <label>y <input type="number" step="any" name="y1" value="1"></label>
+          </fieldset>
+          <fieldset><legend>T_BC (C in B)</legend>
+            <label>rotation θ (°) <input type="number" step="any" name="theta2" value="45"></label>
+            <label>x <input type="number" step="any" name="x2" value="1.5"></label>
+            <label>y <input type="number" step="any" name="y2" value="0"></label>
+          </fieldset>
+          <fieldset><legend>Point p measured in frame C</legend>
+            <label>x <input type="number" step="any" name="px" value="1"></label>
+            <label>y <input type="number" step="any" name="py" value="0.5"></label>
+          </fieldset>
+        </form>
+        <div class="output">
+          <img class="plot" alt="Plot of frames A, B, C">
+          <div class="results"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TAB 2: MOBILE ============ -->
+    <section id="tab-mobile" class="tab" data-sim="mobile">
+      <div class="layout">
+        <form class="controls" onsubmit="return false">
+          <p class="hint">A sensor on a mobile robot reports an obstacle as <i>distance + bearing</i>.
+             Convert it: sensor → robot → world, using <b>T_WS = T_WR @ T_RS</b>.</p>
+          <fieldset><legend>T_WR: robot pose in world</legend>
+            <label>x <input type="number" step="any" name="rx" value="2"></label>
+            <label>y <input type="number" step="any" name="ry" value="1"></label>
+            <label>heading θ (°) <input type="number" step="any" name="rtheta" value="30"></label>
+          </fieldset>
+          <fieldset><legend>T_RS: sensor mounted on robot</legend>
+            <label>x <input type="number" step="any" name="sx" value="0.4"></label>
+            <label>y <input type="number" step="any" name="sy" value="0"></label>
+            <label>rotation θ (°) <input type="number" step="any" name="stheta" value="10"></label>
+          </fieldset>
+          <fieldset><legend>Sensor reading</legend>
+            <label>distance <input type="number" step="any" name="distance" value="1.6"></label>
+            <label>bearing (°) <input type="number" step="any" name="bearing" value="20"></label>
+          </fieldset>
+        </form>
+        <div class="output">
+          <img class="plot" alt="Plot of world, robot and sensor frames">
+          <div class="results"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TAB 3: ARM ============ -->
+    <section id="tab-arm" class="tab" data-sim="arm">
+      <div class="layout">
+        <form class="controls" onsubmit="return false">
+          <p class="hint">Frame <i>i</i> sits at the tip of link <i>i</i>; frame 0 is the base.
+             Drag the angle sliders (or edit the lengths).</p>
+          <fieldset><legend>Arm</legend>
+            <label>number of links
+              <select id="arm-n"><option>1</option><option>2</option><option selected>3</option><option>4</option></select>
+            </label>
+            <div id="arm-rows"></div>
+          </fieldset>
+          <fieldset><legend>Point measured on a link</legend>
+            <label>in frame <select id="arm-k"></select></label>
+            <label>x <input type="number" step="any" id="arm-px" value="0.2"></label>
+            <label>y <input type="number" step="any" id="arm-py" value="0.1"></label>
+          </fieldset>
+        </form>
+        <div class="output">
+          <img class="plot" alt="Plot of the robot arm">
+          <div class="results"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TAB 4: TESTS ============ -->
+    <section id="tab-tests" class="tab" data-sim="tests">
+      <div class="output wide">
+        <p class="hint">Each test checks a mathematical law (inverse, associativity, distance
+           preservation, arm kinematics vs. trigonometry, …). They run the same Python code
+           that drives the simulator.</p>
+        <button id="run-tests" class="primary">Run validation tests</button>
+        <div class="results"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Python code: <a href="robot_transforms.py">robot_transforms.py</a> ·
+    Docs: <a href="DOCUMENTATION.md">DOCUMENTATION.md</a>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
