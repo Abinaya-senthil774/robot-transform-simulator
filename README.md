@@ -32,14 +32,6 @@ python -m http.server 8000
 ```
 The first load downloads Python + numpy + matplotlib (~30 MB, 20–40 s); later loads are cached.
 
-## Deploy on GitHub Pages
-1. Create a GitHub repository and push **the contents of this folder** (all files at the repository root).
-2. Repository → **Settings → Pages** → *Build and deployment* → Source: **Deploy from a branch**,
-   Branch: `main`, folder `/ (root)` → **Save**.
-3. After a minute your site is live at `https://<your-username>.github.io/<repo-name>/`.
-
-Full explanation of the maths, the code and every tab: see **[DOCUMENTATION.md](DOCUMENTATION.md)**.
-
 ## Files
 ```
 index.html            page structure (4 tabs)
