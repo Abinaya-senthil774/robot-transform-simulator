@@ -63,3 +63,21 @@ table.matrix td { text-align: right; }
 button.primary { background: var(--accent); color: #fff; border: 0; padding: 9px 16px;
                  border-radius: 8px; cursor: pointer; font-size: .95rem; margin: 6px 0 10px; }
 footer { padding: 22px 16px 36px; color: var(--muted); font-size: .88rem; }
+
+/* ---- 2D/3D switch, toolbar, 3D controls, test table ---- */
+[hidden] { display: none !important; }
+.toolbar { max-width: 1150px; margin: 18px auto 0; padding: 0 16px; display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+.toolbar .tabs { margin: 0; padding: 0; max-width: none; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.seg.off { opacity: .4; }
+.dim-btn { border: 0; background: var(--card); color: var(--text); padding: 8px 18px; cursor: pointer; font-size: .95rem; font-weight: 600; }
+.dim-btn.active { background: var(--accent); color: #fff; }
+.triple { display: inline-flex; gap: 4px; }
+.triple input { width: 56px !important; }
+.arm-row label { flex-wrap: wrap; }
+.scroll { overflow-x: auto; }
+table.tests { border-collapse: collapse; width: 100%; font-size: .85rem; }
+table.tests th, table.tests td { border-bottom: 1px solid var(--border); padding: 5px 8px; text-align: left; }
+table.tests td:nth-child(n+2) { font-family: ui-monospace, Menlo, Consolas, monospace; white-space: nowrap; }
+table.tests td.pass { color: var(--ok); }
+table.tests td.fail { color: var(--bad); font-weight: 700; }
